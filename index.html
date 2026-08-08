@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JARVIS – Asistente Matemático</title>
+  <meta name="description" content="JARVIS: Asistente de inteligencia artificial para cálculos matemáticos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- 3D Blue Dot Sphere Background Canvas -->
+  <canvas id="sphereCanvas"></canvas>
+
+  <!-- Animated thinking border overlay -->
+  <div class="layout-border"></div>
+
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">J</div>
+        <div>
+          <div class="brand-name">JARVIS</div>
+          <div class="brand-sub">Math & Philosophy AI</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="stats-list">
+        <div class="stat-row">
+          <span class="stat-key">Consultas</span>
+          <span class="stat-val" id="calcCount">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">Sesión</span>
+          <span class="stat-val" id="sessionTime">00:00</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-key">Estado</span>
+          <span class="stat-val online">● Activo</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sidebar-label">Matemáticas</div>
+      <div class="examples-list" style="max-height: 160px;">
+        <button class="example-item" data-q="¿Cuánto es la raíz cuadrada de 256?">√ 256</button>
+        <button class="example-item" data-q="¿Cuánto es 15 al cubo?">15³</button>
+        <button class="example-item" data-q="¿Cuánto es el seno de 45 grados?">sin(45°)</button>
+        <button class="example-item" data-q="¿Cuánto es el logaritmo de 1000?">log(1000)</button>
+        <button class="example-item" data-q="¿Cuánto es 7 factorial?">7!</button>
+        <button class="example-item" data-q="¿Cuál es el valor de Pi?">π</button>
+      </div>
+
+      <div class="sidebar-label" style="margin-top: 10px;">Filosofía y Vida</div>
+      <div class="examples-list">
+        <button class="example-item" data-q="¿Cuál es el sentido de la vida?">✦ Sentido de la vida</button>
+        <button class="example-item" data-q="¿Cómo encontrar paz mental según el estoicismo?">✦ Estoicismo y Paz</button>
+        <button class="example-item" data-q="¿Existe el libre albedrío?">✦ Libre albedrío</button>
+        <button class="example-item" data-q="¿Qué es la felicidad según Aristóteles?">✦ Felicidad y Virtud</button>
+        <button class="example-item" data-q="¿Cómo tomar una decisión difícil?">✦ Tomar decisiones</button>
+        <button class="example-item" data-q="¿Cómo superar el fracaso y el sufrimiento?">✦ Resiliencia y Fracaso</button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="clear-history-btn" id="clearBtn">Limpiar historial</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <!-- Chat -->
+      <div class="chat-area" id="chatArea">
+        <div class="chat-scroll" id="chatMessages">
+
+          <div class="msg jarvis">
+            <div class="msg-meta">JARVIS · Ahora</div>
+            <div class="msg-bubble">
+              Hola. Soy <strong>JARVIS</strong>, tu asistente de Inteligencia Artificial especializado en <strong>Matemáticas Avanzadas</strong> y <strong>Filosofía de la Vida Humana</strong>.<br/><br/>
+              Puedo ayudarte a resolver operaciones matemáticas complejas o analizar dilemas éticos, decisiones existenciales, estoicismo, el sentido de la vida y grandes problemas humanos.<br/><br/>
+              Hazme una pregunta o escribe una consulta en español.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Input bar -->
+      <div class="input-bar">
+        <textarea
+          id="userInput"
+          placeholder="Escribe tu operación… ej: ¿Cuánto es raíz de 144?"
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" aria-label="Enviar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- CALCULATOR PANEL -->
+    <div class="calc-panel">
+
+      <div class="calc-header">Calculadora</div>
+
+      <!-- Display -->
+      <div class="calc-display-wrap">
+        <div class="calc-expr" id="calcExpr">—</div>
+        <div class="calc-display" id="calcDisplay">0</div>
+      </div>
+
+      <!-- Keypad -->
+      <div class="keypad-wrap">
+      <div class="keypad">
+
+        <!-- Row 1: functions -->
+        <button class="key key-fn" data-action="fn" data-val="sin(">SIN</button>
+        <button class="key key-fn" data-action="fn" data-val="cos(">COS</button>
+        <button class="key key-fn" data-action="fn" data-val="tan(">TAN</button>
+        <button class="key key-fn" data-action="fn" data-val="sqrt(">√</button>
+
+        <!-- Row 2: more functions -->
+        <button class="key key-fn" data-action="fn" data-val="log(">LOG</button>
+        <button class="key key-fn" data-action="fn" data-val="ln(">LN</button>
+        <button class="key key-fn" data-action="fn" data-val="PI">π</button>
+        <button class="key key-fn" data-action="fn" data-val="^">xⁿ</button>
+
+        <!-- separator -->
+        <div class="keypad-sep"></div>
+
+        <!-- Row 3 -->
+        <button class="key" data-action="digit" data-val="7">7</button>
+        <button class="key" data-action="digit" data-val="8">8</button>
+        <button class="key" data-action="digit" data-val="9">9</button>
+        <button class="key key-op" data-action="op" data-val="/">÷</button>
+
+        <!-- Row 4 -->
+        <button class="key" data-action="digit" data-val="4">4</button>
+        <button class="key" data-action="digit" data-val="5">5</button>
+        <button class="key" data-action="digit" data-val="6">6</button>
+        <button class="key key-op" data-action="op" data-val="*">×</button>
+
+        <!-- Row 5 -->
+        <button class="key" data-action="digit" data-val="1">1</button>
+        <button class="key" data-action="digit" data-val="2">2</button>
+        <button class="key" data-action="digit" data-val="3">3</button>
+        <button class="key key-op" data-action="op" data-val="-">−</button>
+
+        <!-- Row 6 -->
+        <button class="key" data-action="digit" data-val="0">0</button>
+        <button class="key" data-action="digit" data-val=".">.</button>
+        <button class="key key-paren" data-action="paren" data-val="(">(</button>
+        <button class="key key-op" data-action="op" data-val="+">+</button>
+
+        <!-- Row 7: actions -->
+        <button class="key key-del" data-action="del" id="delBtn">⌫</button>
+        <button class="key key-clr" data-action="clr" id="clrBtn">C</button>
+        <button class="key key-paren" data-action="paren" data-val=")">)</button>
+        <button class="key key-eq" data-action="eq" id="eqBtn">=</button>
+
+      </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="jarvis.js"></script>
+</body>
+</html>
